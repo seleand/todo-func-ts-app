@@ -3,9 +3,9 @@ import ReactDom from 'react-dom';
 import AppHeader from "./components/app-header";
 import TodoList from "./components/todo-list";
 import SearchPanel from "./components/search-panel";
+import ItemStatusFilter from "./components/item-status-filter";
 
 import './index.css';
-import ItemStatusFilter from "./components/item-status-filter";
 
 const App = () => {
 
