@@ -1,27 +1,30 @@
 import React from "react";
 import './add-todo-list-item.css';
 
-const AddTodoListItem = ({ onAddListItem }) => {
-    const onClickAddListItem = () => {
+const AddTodoListItemFunc = ({ onAddListItem }) => {
+
+    const onSubmit = (e) => {
+        e.preventDefault();
         const inputElement = document.getElementById("addItemInput");
         const inputValue = inputElement.value;
         inputElement.value = '';
         onAddListItem(inputValue);
     }
+
     return (
-        <div className="top-panel d-flex">
+        <form className="top-panel d-flex"
+        onSubmit={onSubmit}>
             <input type="text"
                    id="addItemInput"
                    className="form-control add_item-input"
                    placeholder="New item" />
-            <button type="button"
+            <button
                     className="btn btn-outline-success btn-sm"
-                    onClick={ onClickAddListItem}
             >
                     Add
             </button>
-        </div>
+        </form>
     );
 }
 
-export default AddTodoListItem;
+export default AddTodoListItemFunc;

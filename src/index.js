@@ -6,7 +6,7 @@ import SearchPanel from "./components/search-panel";
 import ItemStatusFilter from "./components/item-status-filter";
 
 import './index.css';
-import AddTodoListItem from "./components/add-todo-list-item";
+import AddTodoListItem from "./components/add-todo-list-item-class";
 
 class App extends Component {
 
@@ -14,9 +14,9 @@ class App extends Component {
 
     state = {
         todoData: [
-            {label: 'Drink Coffee', important: false, id: 1},
-            {label: 'Make Awesome App', important: true, id: 2},
-            {label: 'Have a lunch', important: false, id: 3},
+            {label: 'Drink Coffee', important: false, done: false, id: 1},
+            {label: 'Make Awesome App', important: true, done: false, id: 2},
+            {label: 'Have a lunch', important: false, done: false, id: 3},
         ],
     };
 
@@ -29,12 +29,34 @@ class App extends Component {
         });
     };
 
-    onAddListItem = (newItem) => {
-        if (typeof newItem === 'string' && newItem.trim().length > 0) {
+    toggleProperty(arr, id, propName) {
+        const idx = arr.findIndex((el) => el.id === id);
+        const element = arr[idx];
+        const newElement = { ...element, [propName]: !element[propName]};
+        return [...arr.slice(0, idx), newElement, ...arr.slice(idx + 1)];
+    }
+
+    onToggleImportant = (id) => {
+        this.setState(({ todoData }) => {
+            return {
+                todoData: this.toggleProperty(todoData, id, 'important')
+            }
+        });
+    };
+
+    onToggleDone = (id) => {
+        this.setState(({ todoData }) => {
+            return {
+                todoData: this.toggleProperty(todoData, id, 'done')
+            }
+        });
+    };
+
+    onAddListItem = (label) => {
+        if (typeof label === 'string' && label.trim().length > 0) {
             this.setState(({ todoData }) => {
                 const newId = ++this.maxId;
-                console.log('maxId' + this.maxId);
-                const newElement = {label: newItem, important: false, id: newId};
+                const newElement = {label, important: false, done: false, id: newId};
                 const newTodoData = [...todoData, newElement];
                 return {
                     todoData: newTodoData,
@@ -45,10 +67,11 @@ class App extends Component {
 
     render() {
         const { todoData } = this.state;
-
+        const todoCount = todoData.filter((el) => !el.done).length;
+        const doneCount = todoData.filter((el) => el.done).length;
         return (
             <div className="todo-app">
-                <AppHeader toDo={1} done={3} />
+                <AppHeader toDo={todoCount} done={doneCount} />
                 <div className="top-panel d-flex">
                     <SearchPanel />
                     <ItemStatusFilter />
@@ -56,6 +79,8 @@ class App extends Component {
                 <TodoList
                     todos={todoData}
                     onTodoListItemDeleted={ this.onTodoListItemDeleted }
+                    onToggleImportant={ this.onToggleImportant }
+                    onToggleDone={ this.onToggleDone }
                 />
                 <AddTodoListItem
                     onAddListItem={ this.onAddListItem }
