@@ -18,6 +18,16 @@ class App extends Component {
             {label: 'Make Awesome App', important: true, done: false, id: 2},
             {label: 'Have a lunch', important: false, done: false, id: 3},
         ],
+        searchText: '',
+        statusFilterValue: 0,
+    };
+
+    onSearchChange = (searchText) => {
+        this.setState({searchText});
+    };
+
+    onStatusFilterChange = (val) => {
+        this.setState({statusFilterValue: val});
     };
 
     onTodoListItemDeleted = (id) => {
@@ -65,19 +75,43 @@ class App extends Component {
         }
     };
 
+    calculateFilteredTodoData(todoData, searchText, statusFilterValue) {
+        let newTodoData = [...todoData];
+        if (statusFilterValue === 1) {
+            newTodoData = newTodoData.filter((el) => !el.done);
+        }
+        if (statusFilterValue === 2) {
+            newTodoData = newTodoData.filter((el) => el.done);
+        }
+        if (typeof searchText === 'string' && searchText.trim().length > 0) {
+            newTodoData = newTodoData.filter((el) => el.label.indexOf(searchText) !== -1);
+        }
+
+        return newTodoData;
+    }
+
     render() {
-        const { todoData } = this.state;
+        const { todoData, searchText, statusFilterValue } = this.state;
         const todoCount = todoData.filter((el) => !el.done).length;
         const doneCount = todoData.filter((el) => el.done).length;
+
+
+        const filteredTodoData = this.calculateFilteredTodoData(todoData, searchText, statusFilterValue);
         return (
             <div className="todo-app">
                 <AppHeader toDo={todoCount} done={doneCount} />
                 <div className="top-panel d-flex">
-                    <SearchPanel />
-                    <ItemStatusFilter />
+                    <SearchPanel
+                        onSearchChange={this.onSearchChange}
+                        searchText={this.state.searchText}
+                    />
+                    <ItemStatusFilter
+                        statusFilterValue={this.state.statusFilterValue}
+                        onStatusFilterChange={this.onStatusFilterChange}
+                    />
                 </div>
                 <TodoList
-                    todos={todoData}
+                    todos={filteredTodoData}
                     onTodoListItemDeleted={ this.onTodoListItemDeleted }
                     onToggleImportant={ this.onToggleImportant }
                     onToggleDone={ this.onToggleDone }
