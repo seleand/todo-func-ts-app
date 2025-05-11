@@ -1,46 +1,35 @@
-import React, {Component, ChangeEvent, FormEvent} from "react";
+import React, { useState, ChangeEvent, FormEvent } from "react";
 import './add-todo-list-item-class.css';
 
 interface AddTodoListItemProps {
   onAddListItem: (label: string) => void;
 }
 
-interface AddTodoListItemState {
-  label: string;
-}
+const AddTodoListItem: React.FC<AddTodoListItemProps> = ({ onAddListItem }) => {
+  const [label, setLabel] = useState('');
 
-export default class AddTodoListItem extends Component<AddTodoListItemProps, AddTodoListItemState> {
-  state: AddTodoListItemState = {
-    label: '',
+  const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setLabel(e.target.value);
   };
 
-  onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    this.setState({
-      label: e.target.value
-    });
-  };
-
-  onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const { onAddListItem } = this.props;
-    onAddListItem(this.state.label);
-    this.setState({label: ''});
+    onAddListItem(label);
+    setLabel('');
   };
 
-  render() {
-    return (
-      <form className="top-panel d-flex"
-            onSubmit={ this.onSubmit }>
-        <input type="text"
-               onChange={this.onInputChange}
-               className="form-control add_item-input"
-               placeholder="New item"
-               value={this.state.label}
-        />
-        <button className="btn btn-outline-success btn-sm">
-          Add
-        </button>
-      </form>
-    );
-  }
-} 
+  return (
+    <form className="top-panel d-flex" onSubmit={onSubmit}>
+      <input
+        type="text"
+        onChange={onInputChange}
+        className="form-control add_item-input"
+        placeholder="New item"
+        value={label}
+      />
+      <button className="btn btn-outline-success btn-sm">Add</button>
+    </form>
+  );
+};
+
+export default AddTodoListItem; 

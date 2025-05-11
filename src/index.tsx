@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { useState } from "react";
 import ReactDom from 'react-dom';
 import AppHeader from "./components/app-header";
 import TodoList, { Todo } from "./components/todo-list";
@@ -8,79 +8,55 @@ import ItemStatusFilter from "./components/item-status-filter";
 import './index.css';
 import AddTodoListItem from "./components/add-todo-list-item-class";
 
-interface AppState {
-  todoData: Todo[];
-  searchText: string;
-  statusFilterValue: number;
-}
+const App: React.FC = () => {
+  const [todoData, setTodoData] = useState<Todo[]>([
+    {label: 'Drink Coffee', important: false, done: false, id: 1},
+    {label: 'Make Awesome App', important: true, done: false, id: 2},
+    {label: 'Have a lunch', important: false, done: false, id: 3},
+  ]);
+  const [searchText, setSearchText] = useState('');
+  const [statusFilterValue, setStatusFilterValue] = useState(0);
+  const [maxId, setMaxId] = useState(3);
 
-class App extends Component<{}, AppState> {
-  maxId = 3;
-
-  state: AppState = {
-    todoData: [
-      {label: 'Drink Coffee', important: false, done: false, id: 1},
-      {label: 'Make Awesome App', important: true, done: false, id: 2},
-      {label: 'Have a lunch', important: false, done: false, id: 3},
-    ],
-    searchText: '',
-    statusFilterValue: 0,
+  const onSearchChange = (searchText: string) => {
+    setSearchText(searchText);
   };
 
-  onSearchChange = (searchText: string) => {
-    this.setState({searchText});
+  const onStatusFilterChange = (val: number) => {
+    setStatusFilterValue(val);
   };
 
-  onStatusFilterChange = (val: number) => {
-    this.setState({statusFilterValue: val});
+  const onTodoListItemDeleted = (id: number) => {
+    setTodoData(todoData => todoData.filter((data) => data.id !== id));
   };
 
-  onTodoListItemDeleted = (id: number) => {
-    this.setState(({ todoData }) => {
-      const newTodoData = todoData.filter((data) => data.id !== id);
-      return {
-        todoData: newTodoData,
-      };
-    });
-  };
-
-  toggleProperty(arr: Todo[], id: number, propName: keyof Todo) {
+  const toggleProperty = (arr: Todo[], id: number, propName: keyof Todo): Todo[] => {
     const idx = arr.findIndex((el) => el.id === id);
     const element = arr[idx];
     const newElement = { ...element, [propName]: !element[propName] };
     return [...arr.slice(0, idx), newElement, ...arr.slice(idx + 1)];
-  }
-
-  onToggleImportant = (id: number) => {
-    this.setState(({ todoData }) => {
-      return {
-        todoData: this.toggleProperty(todoData, id, 'important')
-      }
-    });
   };
 
-  onToggleDone = (id: number) => {
-    this.setState(({ todoData }) => {
-      return {
-        todoData: this.toggleProperty(todoData, id, 'done')
-      }
-    });
+  const onToggleImportant = (id: number) => {
+    setTodoData(todoData => toggleProperty(todoData, id, 'important'));
   };
 
-  onAddListItem = (label: string) => {
+  const onToggleDone = (id: number) => {
+    setTodoData(todoData => toggleProperty(todoData, id, 'done'));
+  };
+
+  const onAddListItem = (label: string) => {
     if (typeof label === 'string' && label.trim().length > 0) {
-      this.setState(({ todoData }) => {
-        const newId = ++this.maxId;
+      setTodoData(todoData => {
+        const newId = maxId + 1;
+        setMaxId(newId);
         const newElement: Todo = {label, important: false, done: false, id: newId};
-        const newTodoData = [...todoData, newElement];
-        return {
-          todoData: newTodoData,
-        }
+        return [...todoData, newElement];
       });
     }
   };
 
-  calculateFilteredTodoData(todoData: Todo[], searchText: string, statusFilterValue: number) {
+  const calculateFilteredTodoData = (todoData: Todo[], searchText: string, statusFilterValue: number) => {
     let newTodoData = [...todoData];
     if (statusFilterValue === 1) {
       newTodoData = newTodoData.filter((el) => !el.done);
@@ -92,38 +68,36 @@ class App extends Component<{}, AppState> {
       newTodoData = newTodoData.filter((el) => el.label.indexOf(searchText) !== -1);
     }
     return newTodoData;
-  }
+  };
 
-  render() {
-    const { todoData, searchText, statusFilterValue } = this.state;
-    const todoCount = todoData.filter((el) => !el.done).length;
-    const doneCount = todoData.filter((el) => el.done).length;
-    const filteredTodoData = this.calculateFilteredTodoData(todoData, searchText, statusFilterValue);
-    return (
-      <div className="todo-app">
-        <AppHeader toDo={todoCount} done={doneCount} />
-        <div className="top-panel d-flex">
-          <SearchPanel
-            onSearchChange={this.onSearchChange}
-            searchText={this.state.searchText}
-          />
-          <ItemStatusFilter
-            statusFilterValue={this.state.statusFilterValue}
-            onStatusFilterChange={this.onStatusFilterChange}
-          />
-        </div>
-        <TodoList
-          todos={filteredTodoData}
-          onTodoListItemDeleted={ this.onTodoListItemDeleted }
-          onToggleImportant={ this.onToggleImportant }
-          onToggleDone={ this.onToggleDone }
+  const todoCount = todoData.filter((el) => !el.done).length;
+  const doneCount = todoData.filter((el) => el.done).length;
+  const filteredTodoData = calculateFilteredTodoData(todoData, searchText, statusFilterValue);
+
+  return (
+    <div className="todo-app">
+      <AppHeader toDo={todoCount} done={doneCount} />
+      <div className="top-panel d-flex">
+        <SearchPanel
+          onSearchChange={onSearchChange}
+          searchText={searchText}
         />
-        <AddTodoListItem
-          onAddListItem={ this.onAddListItem }
+        <ItemStatusFilter
+          statusFilterValue={statusFilterValue}
+          onStatusFilterChange={onStatusFilterChange}
         />
       </div>
-    );
-  }
-}
+      <TodoList
+        todos={filteredTodoData}
+        onTodoListItemDeleted={ onTodoListItemDeleted }
+        onToggleImportant={ onToggleImportant }
+        onToggleDone={ onToggleDone }
+      />
+      <AddTodoListItem
+        onAddListItem={ onAddListItem }
+      />
+    </div>
+  );
+};
 
 ReactDom.render(<App />, document.getElementById('root')); 
